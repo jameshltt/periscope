@@ -47,6 +47,9 @@ class Holding:
 
 @dataclass(frozen=True)
 class Transaction:
+    # Stable and unique across providers, e.g. "trading212:txn:<reference>".
+    # Derived from the provider's own reference so re-syncing yields the same id.
+    id: str
     account_id: str
     transaction_type: str
     timestamp: datetime

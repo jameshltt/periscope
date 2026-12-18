@@ -20,7 +20,8 @@ Researched 2026-12-18. Goal: pull enough data from each provider to show one con
 ### Trading 212
 
 - Public API works only for Invest and Stocks ISA accounts, not CFD ([docs](https://docs.trading212.com/api/section/general-information)).
-- Keys are created in the app under Settings, then API. Auth is HTTP Basic with the key as username and secret as password ([example client](https://github.com/joshglasspool/t212)). **verify**: older docs describe a single key in the `Authorization` header, so confirm the current scheme in the [docs](https://docs.trading212.com/).
+- Keys are created in the app under Settings, then API. Auth is HTTP Basic with the key as username and secret as password. This is confirmed in the [official docs](https://docs.trading212.com/api/section/general-information), which still list a legacy single-key header. Implemented in `app/ingestion/trading212.py`.
+- Multi-currency accounts are not supported by the API. All values come back in the primary account currency.
 - Covers account, instruments, orders, positions, history and pies. Historical events include orders, dividends and cash transactions, plus downloadable CSV reports ([history API listing](https://apis.apievangelist.com/store/trading212-historical-events-api/)). Paginated endpoints return `items` and `next_page_path`.
 - Demo and live hosts exist (`demo.trading212.com`, `live.trading212.com`). Develop against demo.
 - All calls are rate limited, with per-function limits ([limits](https://docs.trading212.com/api/section/rate-limiting/function-specific-limits)). Poll on a schedule, not on every page view.

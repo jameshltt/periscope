@@ -8,10 +8,25 @@ Early foundation. What exists today:
 
 - Canonical models in `app/domain/models.py`: `Account`, `Asset`, `Holding`, `Transaction`, `Valuation`, `Document`, plus `to_dict()` for JSON output.
 - Provider adapter interface in `app/ingestion/base.py`: `PullAdapter` for provider APIs, `DocumentAdapter` for statements, `SyncResult` for their output, and a shared error hierarchy.
-- Unit tests for the adapter interface in `tests/`.
+- Pull adapters:
+  - `app/ingestion/trading212.py`: account summary, positions, cash transactions and dividends (Invest and Stocks ISA).
+  - `app/ingestion/kraken.py`: balances valued in a quote currency via the public ticker, plus ledger history.
+- Unit tests in `tests/`, run against a fake transport with no network access.
 - Provider research in [`docs/provider-research.md`](docs/provider-research.md).
 
-Not built yet: any real provider adapter, statement parsers (Ninety One first), reconciliation, the dashboard API, a web UI and the AWS ingestion pipeline.
+Not built yet: the other adapters, statement parsers (Ninety One first), reconciliation, persistence, a scheduler, the dashboard API, a web UI and the AWS ingestion pipeline.
+
+## Using an adapter
+
+Create read-only API keys first. For Trading 212, grant the account, portfolio, history:dividends and history:transactions permissions. For Kraken, grant Query Funds and Query Ledger Entries. Pass the keys in from your secrets store, never from code.
+
+```python
+from app.ingestion.trading212 import Trading212Adapter
+
+result = Trading212Adapter(api_key, api_secret, environment="demo").fetch()
+for holding in result.holdings:
+    print(holding.asset_id, holding.quantity, holding.valuation)
+```
 
 ## Planned providers
 
